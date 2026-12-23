@@ -11,5 +11,7 @@ authors = [
   { name = "Derek Anderson", email = "derek.murphy.anderson@protonmail.com" },
 ]
 dependencies = [
-  "pyyaml",
+  "mysql-connector-python>=8.0",
+  "PyYAML>=6.0",
+  "python-dotenv>=1.0",
 ]
