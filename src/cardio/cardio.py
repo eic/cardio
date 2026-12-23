@@ -63,41 +63,50 @@ class Card:
     # in card data
     CODE_KEYWORDS = {'configuration', 'workflow'}
 
-    def __init__(self, path: str = None):
+    def __init__(self, path: str = None, data: Dict[str, Any] = None):
         """
-        Initialize with a card at `path`.
+        Initialize a card either using a card at `path`,
+        or using card data represented as a dictionary.
 
         Arguments:
             path: path to card
+
+        Raises:
+            ValueError: if both `path` and `data`
+                        are passed as args.
         """
+        if path is not None and data is not None:
+            raise RuntimeError("Specify ONLY 'path' or 'data'")
+
+        self.data = {}
         if path is not None:
             with open(Path(path), 'r') as card:
                 self.data = yaml.safe_load(card)
-        else:
-            self.data = {}
+        elif data is not None:
+            self.data = data
 
     def __getitem__(self, key: str) -> Any:
         """
-        Get card data at 'key'.
+        Get card data at `key`.
         """
         return self.data[key]
 
     def __setitem__(self, key: str, value: Any) -> None:
         """
-        Set card data at 'key'.
+        Set card data at `key`.
         """
         self.data[key] = value
 
     def create(self, name: str, area: str = None) -> None:
         """
-        Create a data card at 'name' and dump
-        data to it. Can override 'location'
-        entry with 'area' argument.
+        Create a data card at `name` and dump
+        data to it. Can override ``location``
+        field with `area` argument.
 
         Arguments:
             name: path to data card
             area: (optional) path to override
-                  'location' entry with
+                  ``location`` field with
         """
         card_data = self.data
 
@@ -136,7 +145,7 @@ class Card:
     def dump_files(self, name: str, n_files: int = 0) -> None:
         """
         Dump files from each dataset listed on
-        card to a list at 'name'. If 'n_files'
+        card to a list at `name`. If `n_files`
         is greater than 0, will only dump
         that many files.
 
@@ -144,11 +153,11 @@ class Card:
             name: name of file to dump to
 
         Raises:
-            KeyError: if card has no 'datasests'
-                      block in it
+            KeyError: if card has no ``datasests``
+                      field in it
         """
         if 'datasets' not in self.data:
-            raise KeyError("Trying to dump files but datasets not found in card!")
+            raise KeyError("No 'datasets' field found in card! Can't dump files!")
 
         # make sure directory exists
         dirname = os.path.dirname(name)
@@ -194,7 +203,7 @@ class Card:
             config_name: (optional) name of file to dump config to
 
         Raises:
-            RuntimeError: if card has 'config' block in it, but
+            RuntimeError: if card has ``config`` field in it, but
                           no name provided for file to dump into.
         """
         rules_dir = os.path.dirname(rules_name)
@@ -205,7 +214,7 @@ class Card:
         # has been passed
         has_config = 'configuration' in self.data
         if has_config and (config_name == None):
-            raise RuntimeError("config present in data but no config_name provided! Please provide name to dump config to")
+            raise RuntimeError("'config' present in data but no 'config_name' provided!")
         elif has_config:
             config_dir = os.path.dirname(config_name)
             if config_dir != '':
@@ -224,18 +233,19 @@ class Card:
         """
         Clone GitHub repository from url
         specified in card to directory
-        at path. Switch to branch and
-        commit if also specified.
+        at path. Switch cloned repo to
+        branch and commit if also
+        specified.
 
         Arguments:
             path: directory to clone to
 
         Raises:
-            KeyError: if card has no 'code'
-                      block in it.
+            KeyError: if card has no ``code``
+                      field in it.
         """
         if "code" not in self.data:
-            raise KeyError("Key 'code' not found in card data! please add before retrieving shell")
+            raise KeyError("'code' field must be present in card data for code retrieval!")
 
         github = self.data['code']['url']
         branch = self.data['code'].get('branch', None)
@@ -263,11 +273,11 @@ class Card:
             prefix: file path to install shell and script to
 
         Raises:
-            KeyError: if card has no 'eic_shell', 'container',
-                      or 'version' keys in it.
+            KeyError: if card has no ``eic_shell``, ``container``,
+                      or ``version`` fields in it.
         """
         if "eic_shell" not in self.data:
-            raise KeyError("Key 'eic_shell' not found in card data! Please add before retrieving shell")
+            raise KeyError("'eic_shell' field must be present in card data for shell retrieval!")
 
         contain = self.data['eic_shell']['container']
         version = self.data['eic_shell']['version']
@@ -302,8 +312,8 @@ class Card:
 
         Raises:
             RuntimeError: if card data already holds
-                          'workflow' or 'configuration'
-                          block
+                          ``workflow`` or ``configuration``
+                          fields
         """
         if 'workflow' in self.data:
             RuntimeError("Workflow already present in card data! Will not overwrite existing data")
@@ -332,7 +342,7 @@ class Card:
 
 def load_card(path: str) -> Card:
     """
-    Load a data card at 'path'.
+    Load a data card at `path`.
 
     Arguments:
         path: path to the card to load
@@ -342,9 +352,9 @@ def load_card(path: str) -> Card:
 
 def make_card(path: str, temp: str, area: str = None) -> Card:
     """
-    Make a data card at 'path' based
-    on template at 'temp'. Can override
-    'location' in card with 'area'.
+    Make a data card at `path` based
+    on template at `temp`. Can override
+    ``location`` in card with `area`.
 
     Arguments:
        path: path to card to make

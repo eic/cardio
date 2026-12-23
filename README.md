@@ -3,11 +3,12 @@
 :construction: **Currently under construction! Come back soon!** :construction:
 
 Card I/O (stylized as cardio) is a lightweight python module for interfacing with
-data cards, code cards, and more.
+data cards, code cards, and more.  See the [white paper](https://docs.google.com/document/d/1SP8g6ZnTRGQiKIIsGkhQ0kK-gHkjAIpJSMnOQ0CZfRc/edit?usp=sharing)
+for more details.
 
 ### Basic Usage
 
-Cardio can be used interactively in REPL:
+Card I/O can be used interactively in REPL:
 ```python
 >>> import cardio
 >>> in_card = cardio.load_card("input.yml")
@@ -21,6 +22,20 @@ Cardio can be used interactively in REPL:
 
 Or in a python script or Snakefile. For a demonstration, see this 
 [repository](https://github.com/eic/ReusableAnalysisDemonstrator).
+
+Note that a `cardio.Card` can be initialized either by providing a path
+to a YAML file as illustrated above, or by providing a dictionary of
+card data as illustrated in the following snippet. If neither a reprovided,
+then the `Card` is initialized with an empty dictionary of data.
+```python
+>>> import cardio
+>>> card = cardio.Card({
+...     'location': './out',
+...     'code: {
+...         'url': 'git@github.com:user/my-analysis.git',
+...     },
+... })
+```
 
 ### Snakefile Scraping
 
@@ -53,9 +68,9 @@ For example:
 ```python
 >>> import cardio
 >>> shell = {
->>>     "container": "eic_xl",
->>>     "version": "26.10.0-stable",
->>> }
+...     "container": "eic_xl",
+...     "version": "26.10.0-stable",
+... }
 >>> card = cardio.Card()
 >>> card["eic_shell"] = shell
 >>> card.get_shell("./shell")
@@ -86,7 +101,7 @@ Code is then retrieved with:
 ... }
 >>> card = cardio.Card()
 >>> card["code"] = code
->>> carg.get_code('./runtime/code')
+>>> card.get_code('./runtime/code')
 ```
 
 This will clone the repository to `./runtime/code`, switch to
@@ -102,13 +117,13 @@ in `Plots.RunPeriod`, and stores the card data as UTF-8 YAML bytes in
 `Plots.MetaData`:
 
 ```python
-import cardio
-
-card = cardio.load_card("out/output.yml")
-plot_id = cardio.store_plot_metadata(
-    card,
-    "EXISTING_PLOT_TYPE_NAME",
-)
+>>> import cardio
+>>>
+>>> card = cardio.load_card("out/output.yml")
+>>> plot_id = cardio.store_plot_metadata(
+...     card,
+...     "EXISTING_PLOT_TYPE_NAME",
+... )
 ```
 
 The `plot_type_name` must match an existing `Plot_Types.Name`; that entry
