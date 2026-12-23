@@ -461,3 +461,80 @@ def store_plot_metadata(
         if cursor is not None:
             cursor.close()
         connection.close()
+
+
+def dump_card_template(name: str = "template.yml") -> None:
+    """
+    Create a template data card with
+    name `name`.
+
+    Arguments:
+        name: path to template card
+    """
+    template = {
+        'campaign': '26.07.1 (optional)',
+        'configuration': 'Snakemake constants (optional)',
+        'code' : {
+            'url': 'git@github.com:user/my-analysis.git',
+            'branch': 'test (optional)',
+            'commit': 's0m3b1gh4sh (optional)',
+        },
+        'datasets': [
+            {
+                'identifier': 'epic:/a/rucio/did',
+                'description': 'A dataset logged in Rucio (optional)',
+                'protocol': 'rucio',
+            },
+            {
+                'files': 'my_files.list',
+                'description': 'A carefully curated list of local lifes (optional)',
+                'protocol': 'files',
+            },
+        ],
+        'description': 'A description of what this card defines (optional)',
+        'eic_shell': {
+            'container': 'eic_xl',
+            'version': '26.07.1-stable',
+        },
+        'identifier': 'my_analysis:26.07.1 (optional)',
+        'inputs': [
+            '/path/to/my/input.card',
+        ],
+        'location': '/find/output/here',
+        'timestamp': str(datetime.datetime.now()),
+        'workflow': 'Snakemake workflow',
+    }
+
+    with open(Path(name), 'w') as card:
+        yaml.dump(template, card)
+
+
+def dump_snake_template(name: str = "Snakefile") -> None:
+    """
+    Create a template Snakefile to run
+    cardio at the file named `name`.
+    Name defaults to 'Snakefile`.
+
+    Arguments:
+        name: path to template file
+    """
+    template = '# template snakefile -- please modify as needed\n\n' \
+               'configfile: "config.yml" # delete if no config file, otherwise put constants here\n\n' \
+               'import cardio\n' \
+               'out_card = cardio.load_card("definition.yml") # or define it inline with a dictionary\n' \
+               'out_card.dump_rules("rules.smk")\n\n' \
+               'in_cards = cardio.inputs() # if inputs are defined in separate cards\n' \
+               'for in_card in in_cards:\n' \
+               '    in_card.dump_files("files.list")\n' \
+               '#out_card.dump_files("files.list") # if inputs are defined in this card\n\n' \
+               'include: "rules.smk"\n\n' \
+               'rule all:\n' \
+               '    input: # set to be w/e the output of your final rule is\n' \
+               '        "my_analysis_target.png"\n\n' \
+               'onsuccess:\n' \
+               '    import cardio\n' \
+               '    card_name = "output.yml"\n' \
+               '    cardio.make_card(card_name, "definition.yml")'
+
+    with open(Path(name), 'w') as file:
+        file.write(template)
