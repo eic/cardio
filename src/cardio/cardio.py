@@ -63,18 +63,27 @@ class Card:
     # in card data
     CODE_KEYWORDS = {'configuration', 'workflow'}
 
-    def __init__(self, path: str = None):
+    def __init__(self, path: str = None, data: Dict[str, Any] = None):
         """
-        Initialize with a card at `path`.
+        Initialize a card either using a card at `path`,
+        or using card data represented as a dictionary.
 
         Arguments:
             path: path to card
+
+        Raises:
+            RuntimeError: if both `path` and `data`
+                          are passed as args.
         """
+        if path is not None and data is not None:
+            raise RuntimeError("Specify ONLY `path` or `data`")
+
+        self.data = {}
         if path is not None:
             with open(Path(path), 'r') as card:
                 self.data = yaml.safe_load(card)
-        else:
-            self.data = {}
+        elif data is not None:
+            self.data = data
 
     def __getitem__(self, key: str) -> Any:
         """
