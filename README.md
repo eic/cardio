@@ -53,9 +53,9 @@ For example:
 ```python
 >>> import cardio
 >>> shell = {
->>>     "container": "eic_xl",
->>>     "version": "26.10.0-stable",
->>> }
+...     "container": "eic_xl",
+...     "version": "26.10.0-stable",
+... }
 >>> card = cardio.Card()
 >>> card["eic_shell"] = shell
 >>> card.get_shell("./shell")
@@ -86,7 +86,7 @@ Code is then retrieved with:
 ... }
 >>> card = cardio.Card()
 >>> card["code"] = code
->>> carg.get_code('./runtime/code')
+>>> card.get_code('./runtime/code')
 ```
 
 This will clone the repository to `./runtime/code`, switch to
@@ -102,13 +102,13 @@ in `Plots.RunPeriod`, and stores the card data as UTF-8 YAML bytes in
 `Plots.MetaData`:
 
 ```python
-import cardio
-
-card = cardio.load_card("out/output.yml")
-plot_id = cardio.store_plot_metadata(
-    card,
-    "EXISTING_PLOT_TYPE_NAME",
-)
+>>> import cardio
+>>>
+>>> card = cardio.load_card("out/output.yml")
+>>> plot_id = cardio.store_plot_metadata(
+...     card,
+...     "EXISTING_PLOT_TYPE_NAME",
+... )
 ```
 
 The `plot_type_name` must match an existing `Plot_Types.Name`; that entry
