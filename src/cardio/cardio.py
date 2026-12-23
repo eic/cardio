@@ -462,6 +462,53 @@ def store_plot_metadata(
             cursor.close()
         connection.close()
 
+
+def dump_card_template(name: str = "template.yml") -> None:
+    """
+    Create a template data card with
+    name `name`.
+
+    Arguments:
+        name: path to template card
+    """
+    template = {
+        'campaign': '26.07.1 (optional)',
+        'configuration': 'Snakemake constants (optional)',
+        'code' : {
+            'url': 'git@github.com:user/my-analysis.git',
+            'branch': 'test (optional)',
+            'commit': 's0m3b1gh4sh (optional)',
+        },
+        'datasets': [
+            {
+                'identifier': 'epic:/a/rucio/did',
+                'description': 'A dataset logged in Rucio (optional)',
+                'protocol': 'rucio',
+            },
+            {
+                'files': 'my_files.list',
+                'description': 'A carefully curated list of local lifes (optional)',
+                'protocol': 'files',
+            },
+        ],
+        'description': 'A description of what this card defines (optional)',
+        'eic_shell': {
+            'container': 'eic_xl',
+            'version': '26.07.1-stable',
+        },
+        'identifier': 'my_analysis:26.07.1 (optional)',
+        'inputs': [
+            '/path/to/my/input.card',
+        ],
+        'location': '/find/output/here',
+        'timestamp': str(datetime.datetime.now()),
+        'workflow': 'Snakemake workflow',
+    }
+
+    with open(Path(name), 'w') as card:
+        yaml.dump(template, card)
+
+
 def dump_snake_template(name: str = "Snakefile") -> None:
     """
     Create a template Snakefile to run
@@ -489,5 +536,5 @@ def dump_snake_template(name: str = "Snakefile") -> None:
                '    card_name = "output.yml"\n' \
                '    cardio.make_card(card_name, "definition.yml")'
 
-    with open(name, 'w') as file:
+    with open(Path(name), 'w') as file:
         file.write(template)
