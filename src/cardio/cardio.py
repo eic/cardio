@@ -72,8 +72,8 @@ class Card:
             path: path to card
 
         Raises:
-            RuntimeError: if both `path` and `data`
-                          are passed as args.
+            ValueError: if both `path` and `data`
+                        are passed as args.
         """
         if path is not None and data is not None:
             raise RuntimeError("Specify ONLY 'path' or 'data'")
