@@ -220,6 +220,39 @@ class Card:
             with open(config_name, 'w') as file:
                 file.write(f"{self.data['configuration']}")
 
+    def get_code(self, path: str = "") -> None:
+        """
+        Clone GitHub repository from url
+        specified in card to directory
+        at path. Switch to branch and
+        commit if also specified.
+
+        Arguments:
+            path: directory to clone to
+
+        Raises:
+            KeyError: if card has no 'code'
+                      block in it.
+        """
+        if "code" not in self.data:
+            raise KeyError("Key 'code' not found in card data! please add before retrieving shell")
+
+        github = self.data['code']['url']
+        branch = self.data['code'].get('branch', None)
+        commit = self.data['code'].get('commit', None)
+
+        args = ''
+        if branch is not None:
+            args += f'-b {branch} --single-branch '
+
+        args += f'{github}'
+        if path != "":
+            args += f' {path}'
+
+        os.system(f"git clone {args}")
+        if commit is not None:
+            os.system(f"cd {path};git reset --hard {commit};git clean -df")
+
     def get_shell(self, prefix: str = "") -> None:
         """
         Retrieve eic-shell based on
