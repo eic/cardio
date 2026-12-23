@@ -65,6 +65,34 @@ This will download the `eic_xl-26.10.0-stable.sif` image, generate
 the corresponding `eic-shell` script, and place them in the directory
 `./shell`.
 
+### Code Retrieval
+
+Cardio can clone a GitHub repository and switch to the specified
+branch/commit based on the following block:
+```yaml
+code:
+  url: git@github.com:user/my-analysis.git # GitHub URL to clone from
+  branch: use-this-one # optional
+  commit: s0m3b1gh4sh # optional
+```
+
+Code is then retrieved with:
+```python
+>>> import cardio
+>>> code = {
+...    "url": "git@github.com:user/my-analysis.git",
+...    "branch": "use-this-one",
+...    "commit": "s0m3b1gh4sh",
+... }
+>>> card = cardio.Card()
+>>> card["code"] = code
+>>> carg.get_code('./runtime/code')
+```
+
+This will clone the repository to `./runtime/code`, switch to
+branch `use-this-one`, and reset back to the specified commit.
+Note that `branch` and `commit` are optional.
+
 ### Hydra plot metadata
 
 After generating a plot and its data card, `store_plot_metadata` can add a
