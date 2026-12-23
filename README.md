@@ -31,7 +31,7 @@ then the `Card` is initialized with an empty dictionary of data.
 >>> import cardio
 >>> card = cardio.Card({
 ...     'location': './out',
-...     'code: {
+...     'code': {
 ...         'url': 'git@github.com:user/my-analysis.git',
 ...     },
 ... })
