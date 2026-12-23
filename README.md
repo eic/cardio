@@ -108,6 +108,19 @@ This will clone the repository to `./runtime/code`, switch to
 branch `use-this-one`, and reset back to the specified commit.
 Note that `branch` and `commit` are optional.
 
+### Template Card/Snakefile
+
+Cardio has a couple helper functions to dump a template
+data card and snakefile:
+```python
+>>> import cardio
+>>> cardio.dump_card_template() # makes a card called template.yml
+>>> cardio.dump_snake_template() # makes a snakefile called Snakefile
+```
+
+The file names of the dumped templates can be set by
+providing the name as an argument to the functions.
+
 ### Hydra plot metadata
 
 After generating a plot and its data card, `store_plot_metadata` can add a
